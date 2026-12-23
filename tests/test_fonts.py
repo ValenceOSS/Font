@@ -176,3 +176,26 @@ def test_web_package():
     assert "otf" in package["files"]
     otf = {p.name: p.read_bytes() for p in (web / "otf").iterdir()}
     assert len(otf) == 30 and otf == {p.name: p.read_bytes() for p in (ROOT / "dist/desktop/otf").iterdir()}
+
+
+def test_lowercase_spacing_is_even():
+    """Gap between the ink of two letters, as shaped, in the built bold and regular."""
+    for weight, arm, close, stem in (("Bold", 36, 36, 52), ("Regular", 56, 42, 86)):
+        path = ROOT / f"dist/desktop/ttf/ValenceSans-{weight}.ttf"
+        font = TTFont(path)
+        glyf, hmtx, cmap = font["glyf"], font["hmtx"], font.getBestCmap()
+        hbfont = hb.Font(hb.Face(path.read_bytes()))
+
+        def gap(pair):
+            buf = hb.Buffer()
+            buf.add_str(pair)
+            buf.guess_segment_properties()
+            hb.shape(hbfont, buf)
+            a, b = (cmap[ord(c)] for c in pair)
+            return buf.glyph_positions[0].x_advance - glyf[a].xMax + hmtx[b][1]
+
+        for pairs, want, slack in ((("rm", "rn", "rr"), arm, 4),        # arm to stem
+                                   (("rt", "ry", "vv", "tt"), close, 6),  # arm to arm
+                                   (("er", "ms", "no"), stem, 8)):        # curve to stem
+            for pair in pairs:
+                assert abs(gap(pair) - want) <= slack, (weight, pair, gap(pair))

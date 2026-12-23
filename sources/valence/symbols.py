@@ -5,7 +5,7 @@ the builder recentres them on the fixed advance for Mono.
 """
 from .geometry import Glyph, Path, lerp
 from . import keys as keyboard
-from .glyphs import ASC, CAP, DESC, FIG, SPEC, TERM, XH, Design
+from .glyphs import ASC, CAP, DESC, FIG, SB, SPEC, TERM, XH, Design
 
 LINE = dict(line=True)
 DIGITS = "zero one two three four five six seven eight nine".split()
@@ -401,7 +401,7 @@ def symbols(d):
     r = L(138, 158)
     put("degree", Glyph().ring(0, CAP + 10 - 2 * r, 2 * r, CAP + 10, L(52, 92), L(48, 84)), 2 * r, L(40, 28))
     g = d.g_u(L(404, 482)).rect(0, DESC, v, XH * .5)
-    put("mu", g, L(404, 482), L(60, 46))
+    put("mu", g, L(404, 482), L(*SB["n"]))
 
     # arrows
     w = L(740, 780) if not mono else 540
@@ -424,7 +424,7 @@ def symbols(d):
 
     # special letters -----------------------------------------------------
     W = lambda n: L(*SPEC[n][3]) if mono else L(*SPEC[n][0])
-    sbn, sbo = L(66, 50), L(42, 30)
+    sbn, sbo = L(*SB["n"]), L(*SB["o"])
     if mono:
         d.set_stem(.76)
     wo, we = (W("o"), W("e")) if not mono else (L(290, 312), L(290, 312))
@@ -441,19 +441,19 @@ def symbols(d):
     hw = d.L(71, 156) * d.f
     g = Glyph().join(d.g_E(Ew), AW - d.cv)
     g.trap(0, 0, hw, AW - d.cv * L(.35, .5), CAP, hw).rect(AW * L(.36, .38), L(170, 128), AW, L(170, 128) + d.ch * .92)
-    put("AE", g, AW - d.cv + Ew, (12, L(34, 26)) if not mono else 6)
+    put("AE", g, AW - d.cv + Ew, (12, L(*SB["E"])) if not mono else 6)
     OW = L(520, 560) if not mono else L(300, 322)
     g = Glyph().join(d.g_E(Ew), OW - d.cv)
     g.stroke([(OW - d.cv / 2, CAP - d.ch / 2, -1, 0), (OW * .62, CAP - d.ch / 2, -1, 0, LINE), (d.cv / 2, 350, 0, -1),
               (OW * .62, d.ch / 2, 1, 0), (OW - d.cv / 2, d.ch / 2, 1, 0, LINE)], d.cv, d.ch)
-    put("OE", g, OW - d.cv + Ew, (L(48, 36), L(34, 26)) if not mono else 8)
+    put("OE", g, OW - d.cv + Ew, (L(*SB["O"]), L(*SB["E"])) if not mono else 8)
     d.set_stem(.96 if mono else 1)
     v, h, cv, ch = d.v, d.h, d.cv, d.ch
     for n, b, H, cap in (("oslash", "o", XH, 0), ("Oslash", "O", CAP, 1)):
         w = W(b)
         hw = L(62, 110) if not cap else L(66, 118)
         e = L(28, 26)
-        put(n, getattr(d, "g_" + b)(w).trap(w * .08 - hw * .25, -e, hw, w * .92 - hw * .75, H + e), w, sbo if not cap else L(48, 36))
+        put(n, getattr(d, "g_" + b)(w).trap(w * .08 - hw * .25, -e, hw, w * .92 - hw * .75, H + e), w, sbo if not cap else L(*SB["O"]))
     # sharp s
     w = L(438, 506) if not mono else L(446, 496)
     H = ASC
@@ -472,7 +472,7 @@ def symbols(d):
     g.trap(w * L(.46, .40), H * .54, L(80, 170), w * .95 - L(90, 180), H - ch * .9, L(90, 180))
     g.stroke([(w * L(.40, .40), H * .53, 1, 0), (w * .55, H * .53, 1, 0, LINE), (w - cv / 2, H * .275, 0, -1),
               (w * .55, ch / 2, -1, 0), (w * L(.38, .41), ch / 2, -1, 0, dict(line=True, cut="v"))], cv, ch)
-    put("uni1E9E", g, w, (L(78, 62), L(48, 36)))
+    put("uni1E9E", g, w, (L(*SB["H"]), L(*SB["O"])))
     w = W("o")
     g = Glyph().ring(0, -o, w, XH * L(.93, .94), v * 1.02, h)
     g.stroke([(w * .30, ASC - h * .3, 1, -.12), (w - v / 2, XH * .44, 0, -1, dict(k=.62))], v, h)
@@ -500,34 +500,34 @@ def symbols(d):
     cx_ = cv / 2 + 20
     tl = L(130, 136)
     put("Lslash", g.poly((cx_ - tl, 340 - 80 - sk / 2), (cx_ + tl, 340 + 80 - sk / 2), (cx_ + tl, 340 + 80 + sk / 2), (cx_ - tl, 340 - 80 + sk / 2)),
-        w, (L(78, 62), L(34, 26)))
+        w, (L(*SB["H"]), L(*SB["E"])))
     for n, b, H, V in (("eng", "n", XH, v), ("Eng", "N", CAP, cv)):
         w = W(b)
         g = getattr(d, "g_" + b)(w)
         g.stroke([(w - V / 2, 60, 0, -1), (w - V / 2, L(-60, -30), 0, -1, LINE), (w * .60, DESC + h / 2, -1, 0),
                   (w * .44, DESC + h / 2, -1, 0, dict(line=True, cut="v"))], V, h)
-        put(n, g, w, sbn if b == "n" else L(78, 62))
+        put(n, g, w, sbn if b == "n" else L(*SB["H"]))
     w = W("t")
-    put("tbar", d.g_t(w).rect(w * .03, 250 - bh / 2 + 10, w * .90, 250 + bh / 2 + 10), w, L(18, 12))
+    put("tbar", d.g_t(w).rect(w * .03, 250 - bh / 2 + 10, w * .90, 250 + bh / 2 + 10), w, L(*SB["t"]))
     w = W("T")
     put("Tbar", d.g_T(w).rect(w * .16, 330 - bh / 2, w * .84, 330 + bh / 2), w, L(24, 20))
     w = W("D")
     eg = d.g_D(w).rect(-L(70, 58), 350 - bh / 2, w * .52, 350 + bh / 2)
     for n in ("Eth", "Dcroat"):
-        put(n, Glyph().join(eg), w, (L(80, 66), L(48, 36)))
+        put(n, Glyph().join(eg), w, (L(80, 66), L(*SB["O"])))
     w = W("H")
     put("Hbar", d.g_H(w).rect(-L(60, 50), 540 - bh / 2 + 6, w + L(60, 50), 540 + bh / 2 + 6), w, L(78, 66))
     w = W("P")
     g = Glyph().rect(0, 0, cv, CAP)
     d.lobe(g, w, w * .55, CAP * L(.20, .175), CAP * L(.80, .81))
-    put("Thorn", g, w, (L(78, 62), L(48, 36)))
+    put("Thorn", g, w, (L(*SB["H"]), L(*SB["O"])))
     w = W("k")
     put("kgreenlandic", d.kay(w, XH, XH, v, L(88, 188), L(80, 174), XH * L(.555, .655), L(14, 12), .72), w, (sbn, L(12, 6)))
     # ligatures: the crossbar runs through to the next letter
     if not mono:
         fw = L(262, 330) if not d.slab else L(352, 379)
-        gf, fsb = d.g_f(fw), L(18, 12)
-        st = L(*((66, 50) if not d.slab else (24, 16)))
+        gf, fsb = d.g_f(fw), L(*SB["t"])
+        st = L(*(SB["n"] if not d.slab else (24, 16)))
         parts = {"f": (gf, fw), "i": (d.g_i(W("i")), W("i")), "l": (d.g_l(W("l")), W("l"))}
         if d.slab:                              # narrow slabs, as in the single letters
             parts = {k: (getattr(d, "g_" + k)(L(292, 329)), L(292, 329)) if k != "f" else p for k, p in parts.items()}
@@ -538,11 +538,11 @@ def symbols(d):
                 g.join(pg, x)
                 nx = x + pw
                 if i < len(seq) - 1:
-                    gapw = L(34, 26) if seq[i + 1] != "f" else L(4, -4)
+                    gapw = L(*SB["E"]) if seq[i + 1] != "f" else L(4, -4)
                     g.rect(x + pw * .5, XH - h, nx + gapw + (v if not d.slab else pw * .3) * .5, XH)
                     nx += gapw
                 x = nx
-            put("_".join(seq), g, x, (fsb, L(66, 50) if seq[-1] != "f" and not d.slab else fsb))
+            put("_".join(seq), g, x, (fsb, L(*SB["n"]) if seq[-1] != "f" and not d.slab else fsb))
     else:
         a = L(300, 330)
         for c in "il":
@@ -568,7 +568,7 @@ def symbols(d):
         iw_ = W("i") if not d.slab else L(292, 329)
         put("ij", *beside((d.g_i(iw_), iw_), (d.g_j(jw), jw), L(48, 16)), (sbn, sbn))
         Iw = W("I") if not d.slab else L(272, 310)
-        put("IJ", *beside((d.g_I(Iw), Iw), (d.g_J(W("J")), W("J")), L(106, 80)), L(78, 62))
+        put("IJ", *beside((d.g_I(Iw), Iw), (d.g_J(W("J")), W("J")), L(106, 80)), L(*SB["H"]))
     s2 = s * .92
     md = lambda x, y: Glyph().rect(x, y - s2 / 2, x + s2, y + s2 / 2)
     if mono:
@@ -582,7 +582,7 @@ def symbols(d):
         dg = L(44, 28)
         put("ldot", d.g_l(lw).join(md(lw + dg, 330)), lw + dg + s2, (sbn, L(-16, -20)))
         w = W("L")
-        put("Ldot", d.g_L(w).join(md(cv + L(130, 90), 360)), w, (L(78, 62), L(34, 26)))
+        put("Ldot", d.g_L(w).join(md(cv + L(130, 90), 360)), w, (L(*SB["H"]), L(*SB["E"])))
         put("napostrophe", d.g_n(W("n")).shift(s + L(30, 14)).join(_comma(d), 0, CAP + 20 - s), W("n") + s + L(30, 14), (L(38, 28), sbn))
     w = L(180, 236) if not mono else 300
     lx = v / 2 if not mono else 110 + v / 2
@@ -594,7 +594,7 @@ def symbols(d):
     w = L(600, 640) if not mono else L(490, 526)
     g = Glyph().stroke([(cv / 2, CAP * L(.42, .48), 0, -1), (w / 2, -o + ch / 2, 1, 0), (w - cv / 2, 350, 0, 1),
                         (w * .48, CAP + o - ch / 2, -1, 0), (cv / 2 + 6, CAP * L(.70, .68), -.16, -1, dict(cut="h", w=cv, k=.525))], cv, ch)
-    put("Schwa", g.rect(cv / 2, CAP * L(.42, .48) - ch * .9, w - cv / 2, CAP * L(.42, .48)), w, L(48, 36))
+    put("Schwa", g.rect(cv / 2, CAP * L(.42, .48) - ch * .9, w - cv / 2, CAP * L(.42, .48)), w, L(*SB["O"]))
     w = W("v")
     put("turnedv", d.g_v(w).turn(w, XH), w, L(12, 6))
 
@@ -652,7 +652,7 @@ def symbols(d):
     w = Nw + L(50, 36) + sw
     if mono:
         g, w = g.scale(580 / w, 1), 580
-    put("numero", g, w, (L(78, 62), L(28, 20)) if not mono else 10)
+    put("numero", g, w, (L(*SB["H"]), L(28, 20)) if not mono else 10)
     pr = Glyph().trap(0, CAP - qh, qw * .72, L(60, 66), CAP + 20, qw)
     prw = L(60, 66) + qw
     put("minute", pr, prw, L(30, 20))

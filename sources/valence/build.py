@@ -12,7 +12,7 @@ from .geometry import Glyph, lerp
 from .glyphs import ASC, CAP, DESC, FIG, MONO_ADVANCE, SB, SPEC, XH, Design
 from .symbols import CASE, DIGITS, UNICODES, accents, symbols
 
-VERSION = os.environ.get("VALENCE_VERSION", "0.1.1")
+VERSION = os.environ.get("VALENCE_VERSION", "0.1.2")
 FAMILIES = {"sans": "Valence Sans", "semi": "Valence Semi Mono", "mono": "Valence Mono"}
 WEIGHTS = {300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
 SLANT = 10
@@ -61,6 +61,12 @@ def _spec(name, style, t):
     return lerp(s, m, .5), lerp(sl, (MONO_ADVANCE - m) / 2, .4), lerp(sr, (MONO_ADVANCE - m) / 2, .4), (1 + f) / 2
 
 
+def _fit(g, left, right):
+    """Space a letter from its actual outline: curves often stop short of the nominal width."""
+    x0, _, x1, _ = g.bounds()
+    return g.shift(left - x0), x1 - x0 + left + right
+
+
 def _one_metrics(style):
     """(left edge, ink width) of the tabular 1 at Light and Bold."""
     lefts, widths = [], []
@@ -96,7 +102,7 @@ def master_glyphs(style, t):
         g.anchors["bottom"] = (w * (.5 if name not in ("r", "f", "k") or style != "sans" else
                                     {"r": .13, "f": .42, "k": .52}[name]), 0)
         g.anchors["ogonek"] = (w * LOW.get(name, .6), 0)
-        out[name] = (g.shift(l), w + l + r)
+        out[name] = _fit(g, l, r) if style != "mono" and name not in FIG else (g.shift(l), w + l + r)
     d.set_stem(1)
     names = "zero one two three four five six seven eight nine".split()
     for i, n in enumerate(names):
@@ -254,12 +260,17 @@ def kerning(glyphs, t):
             if not (a.isupper() or b.isupper() or a in "rfkvwxyct" or b in "vwxyt" or a in punct or b in punct):
                 continue
             mean, lo = _gap(lp[a], rp[b])
-            k = (ref + lerp(10, 8, t) - mean) * .80
+            k = (ref + lerp(10, 6, t) - mean) * .80
             k = min(k, 0)
             k = max(k, lerp(-105, -100, t))
-            floor = lerp(34, 18, t)               # never let ink get closer than this
+            # Never let ink get closer than this. Lowercase pairs that would nearly touch, like
+            # rt and vv, are pushed apart too, but less in the light where they have air inside.
+            lower = a.islower() and b.islower()
+            floor = lerp(62, 36, t) if lower else lerp(28, 12, t)
             if lo + k < floor:
                 k = min(0, floor - lo)
+                if lower:
+                    k = max(k, lerp(44, 36, t) - lo)
             kern[a, b] = round(k)
     return kern, L, R
 
@@ -454,8 +465,8 @@ def build_sources(out="build/sources"):
                 ks = [k for _, k in made]
                 scale = 1 if style == "sans" else .5
                 for m, k in zip(masters, ks):
-                    m.kerning.update({(f"public.kern1.{a}", f"public.kern2.{b}"): round(v * scale) for (a, b), v in k.items()
-                                      if min(q[a, b] for q in ks) <= -8})
+                    m.kerning.update({(f"public.kern1.{a}", f"public.kern2.{b}"): round(v * scale if v < 0 else v) for (a, b), v in k.items()
+                                      if max(abs(q[a, b]) for q in ks) >= 8})
             ds = DesignSpaceDocument()
             ax = AxisDescriptor(tag="wght", name="Weight", minimum=300, default=400, maximum=700)
             ds.addAxis(ax)
