@@ -12,7 +12,7 @@ from .geometry import Glyph, lerp
 from .glyphs import ASC, CAP, DESC, FIG, MONO_ADVANCE, SB, SPEC, XH, Design
 from .symbols import CASE, DIGITS, UNICODES, accents, symbols
 
-VERSION = os.environ.get("VALENCE_VERSION", "0.1.0")
+VERSION = os.environ.get("VALENCE_VERSION", "0.1.1")
 FAMILIES = {"sans": "Valence Sans", "semi": "Valence Semi Mono", "mono": "Valence Mono"}
 WEIGHTS = {300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
 SLANT = 10

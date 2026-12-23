@@ -173,3 +173,6 @@ def test_web_package():
             assert (web / url).is_file(), url
             used.add((web / url).resolve())
     assert used == {p.resolve() for p in web.rglob("*.woff2")}
+    assert "otf" in package["files"]
+    otf = {p.name: p.read_bytes() for p in (web / "otf").iterdir()}
+    assert len(otf) == 30 and otf == {p.name: p.read_bytes() for p in (ROOT / "dist/desktop/otf").iterdir()}

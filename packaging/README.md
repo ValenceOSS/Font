@@ -17,6 +17,8 @@ code { font-family: "Valence Mono", monospace; }
 
 The third family is `"Valence Semi Mono"`. Import `@valenceoss/font/valence-static.css` instead for one file per weight.
 
+The `otf` folder has the static desktop fonts, for design tools, PDF and image rendering, or installing by hand: `@valenceoss/font/otf/ValenceSans-Regular.otf`.
+
 Without a bundler, load it from a CDN and pin the version:
 
 ```html

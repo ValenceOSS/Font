@@ -3,6 +3,7 @@
 dist/
   desktop/  static OTF + TTF, variable TTF     -> Valence-<version>-Desktop.zip
   web/      WOFF2 (variable + static), CSS, package.json -> Valence-<version>-Web.zip
+            plus otf/, which only the npm package carries
 --fast compiles only the variable fonts, for the local tester.
 """
 import json
@@ -134,13 +135,14 @@ def main():
         "exports": {".": "./valence.css", "./*": "./*"},
         "keywords": ["font", "typeface", "webfont", "variable-font", "monospace", "woff2", "valence"],
         "publishConfig": {"access": "public"},
-        "files": ["variable", "static", "*.css", "OFL.txt"], "sideEffects": ["*.css"],
+        "files": ["variable", "static", "otf", "*.css", "OFL.txt"], "sideEffects": ["*.css"],
     }, indent=2) + "\n")
     (web / "README.md").write_text((ROOT / "packaging/README.md").read_text().replace("VERSION", VERSION))
     for d in (desk, web):
         shutil.copy(ROOT / "OFL.txt", d)
     zip_dir(desk, DIST / f"Valence-{VERSION}-Desktop.zip", "Valence")
     zip_dir(web, DIST / f"Valence-{VERSION}-Web.zip", "valence-web")
+    shutil.copytree(desk / "otf", web / "otf")      # npm only: the web zip stays web fonts
     print(f"Valence {VERSION}: {len(list(desk.rglob('*.?tf')))} desktop fonts, {len(list(web.rglob('*.woff2')))} web fonts")
 
 
