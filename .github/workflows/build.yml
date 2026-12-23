@@ -1,0 +1,67 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: echo "VALENCE_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - run: python scripts/build.py
+      - run: python -m pytest -q tests
+      - run: python scripts/site.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fonts
+          path: dist
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: build/site
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fonts
+          path: dist
+      - run: npm pack ./dist/web --pack-destination dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tgz --repo "$GITHUB_REPOSITORY" --title "Valence ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  tester:
+    # runs once GitHub Pages is switched on for the repository
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

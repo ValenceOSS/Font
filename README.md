@@ -1,0 +1,56 @@
+# Valence
+
+The typeface of [Valence](https://github.com/ValenceOSS/Valence): a grotesk with flat terminals and tight joins.
+
+| Family | Use |
+| --- | --- |
+| Valence Sans | Interfaces, headlines, text |
+| Valence Semi Mono | Slab `i j l r f` like the Mono, but proportional |
+| Valence Mono | Code and tables, every character 600 units wide |
+
+All three include the Mac modifier keys ⌘ ⌥ ⌃.
+
+Each comes in Light, Regular, Medium, SemiBold and Bold, upright and italic, as static files and as a variable font (`wght` 300–700).
+
+## Install
+
+**Desktop.** Download `Valence-<version>-Desktop.zip` from [Releases](https://github.com/ValenceOSS/Font/releases). Install the `otf` files, or `variable` if your apps support it. Don't install both.
+
+**Web.** Download `Valence-<version>-Web.zip` and link the stylesheet:
+
+```html
+<link rel="stylesheet" href="/fonts/valence.css">
+```
+
+```css
+body { font-family: "Valence Sans", sans-serif; }
+code { font-family: "Valence Mono", monospace; }
+```
+
+`valence.css` uses the variable fonts (about 50 KB each). `valence-static.css` uses one file per weight.
+
+## OpenType features
+
+`calt` `case` `ccmp` `dlig` `dnom` `frac` `kern` `liga` `locl` `mark` `numr` `ordn` `pnum` `rlig` `sinf` `ss01` `subs` `sups` `tnum` `zero`
+
+- `ss01` single-storey a. In Mono, `ss02` swaps the slashed zero for a plain one.
+- `calt` turns `1920x1080` into `1920×1080` (not in Mono) and centres the colon in `10:45`.
+- `dlig` draws `->` `<-` `!=` `<=` `>=` as single symbols. In Mono they still take two columns.
+- Mono leaves out `kern`, `liga`, `rlig`, `pnum`, `tnum` and `zero`: they would break its columns or do nothing.
+
+## Build
+
+The outlines are code. `sources/valence/glyphs.py` draws letters and figures, `symbols.py` and `keys.py` the rest, `build.py` spaces, kerns and assembles them.
+
+```sh
+make setup   # once
+make serve   # type tester at http://localhost:4173
+make build   # everything in dist/
+make test
+```
+
+Pushing a `v1.2.3` tag builds, tests and publishes a release with that version.
+
+## License
+
+[SIL Open Font License 1.1](OFL.txt)

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valence type tester</title>
+<link rel="stylesheet" href="./fonts/valence.css">
+<style>
+:root { --bg:#fff; --fg:#000; --mute:#6b6b6b; --line:#dcdcdc; --hover:#f1f1f1; color-scheme:light; }
+:root[data-dark] { --bg:#0b0b0b; --fg:#fff; --mute:#9a9a9a; --line:#2b2b2b; --hover:#1b1b1b; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:500 15px/1.4 "Valence Sans",sans-serif; }
+button, select, input { font:inherit; color:inherit; }
+button, select { background:none; border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; white-space:nowrap; }
+select { background:var(--bg); }
+button:hover { background:var(--hover); }
+button[aria-pressed=true] { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+:focus-visible { outline:2px solid var(--fg); outline-offset:2px; }
+.bar { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); padding:14px 24px; display:grid; gap:14px; }
+.row { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; }
+.seg { display:flex; }
+.seg button { border-radius:0; margin-left:-1px; }
+.seg button:first-child { border-radius:6px 0 0 6px; margin:0; } .seg button:last-child { border-radius:0 6px 6px 0; }
+.push { margin-left:auto; }
+label.slide { display:flex; align-items:center; gap:10px; flex:1 1 210px; }
+label.slide input { flex:1; min-width:70px; accent-color:var(--fg); }
+label.slide output { min-width:52px; text-align:right; font-feature-settings:"tnum"; }
+#stage { min-height:46vh; padding:36px 24px 48px; outline:none; overflow-wrap:anywhere; white-space:pre-wrap; caret-color:currentColor; }
+#stage:empty::before { content:"Type something"; color:var(--mute); }
+section { border-top:1px solid var(--line); padding:32px 24px 44px; }
+h2 { margin:0 0 20px; font-size:20px; font-weight:700; }
+#weights > div { display:flex; align-items:baseline; gap:20px; padding:4px 0; overflow:hidden; white-space:nowrap; }
+.weights small { width:96px; flex:none; font-size:14px; color:var(--mute); }
+.weights span { font-size:clamp(28px,5vw,60px); line-height:1.25; }
+.text { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:36px; }
+.text p { margin:0; max-width:62ch; }
+pre { margin:0; overflow-x:auto; font:400 15px/1.6 "Valence Mono",monospace; }
+.glyphs { display:grid; grid-template-columns:220px 1fr; gap:28px; align-items:start; }
+#big { position:sticky; top:150px; border:1px solid var(--line); border-radius:8px; text-align:center; padding:8px 8px 14px; }
+#big b { display:block; font-size:140px; line-height:1.3; font-weight:inherit; }
+#big span { color:var(--mute); font:500 14px "Valence Mono",monospace; }
+#grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); }
+#grid button { border:0; border-radius:4px; padding:0; height:58px; font-size:28px; font-family:inherit; font-weight:inherit; font-style:inherit; }
+@media (max-width:720px) { .bar { position:static; } .glyphs { grid-template-columns:1fr; } #big { position:static; } .push { margin-left:0; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="row">
+    <div class="seg" id="family" role="group" aria-label="Family">
+      <button data-v="Valence Sans">Sans</button><button data-v="Valence Semi Mono">Semi Mono</button><button data-v="Valence Mono">Mono</button>
+    </div>
+    <button id="italic" aria-pressed="false">Italic</button>
+    <div class="seg" id="align" role="group" aria-label="Alignment">
+      <button data-v="left">Left</button><button data-v="center">Center</button>
+    </div>
+    <select id="sample" aria-label="Sample text"></select>
+    <button id="dark" class="push" aria-pressed="false">Dark</button>
+  </div>
+  <div class="row">
+    <label class="slide">Weight <input id="weight" type="range" min="300" max="700" value="700"><output></output></label>
+    <label class="slide">Size <input id="size" type="range" min="10" max="320" value="120"><output></output></label>
+    <label class="slide">Tracking <input id="track" type="range" min="-80" max="120" value="0"><output></output></label>
+    <label class="slide">Leading <input id="lead" type="range" min="80" max="200" value="105"><output></output></label>
+  </div>
+  <div class="row" id="features" role="group" aria-label="OpenType features"></div>
+</div>
+<div id="stage" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Type here to test the font"></div>
+<section class="weights"><h2>Weights</h2><div id="weights"></div></section>
+<section><h2>Reading sizes</h2><div class="text" id="text"></div></section>
+<section><h2>Code</h2><pre>export async function transcode(input: string, height = 1080) {
+  const args = ["-i", input, "-vf", `scale=-2:${height}`];
+  if (!args.length || height &lt;= 0) throw new Error("0O 1Il| {}[]()");
+  return spawn("ffmpeg", args); // =&gt; 0x1F, 42_000, != === &amp;&amp;
+}</pre></section>
+<section><h2>Glyphs</h2><div class="glyphs"><div id="big"><b>a</b><span></span></div><div id="grid"></div></div></section>
+<script>
+const $ = s => document.querySelector(s);
+const FEATURES = [
+  ["ss01", "Single-storey a"], ["ss02", "Plain zero (Mono)"], ["zero", "Slashed zero"], ["tnum", "Tabular figures"], ["pnum", "Proportional figures"],
+  ["frac", "Fractions"], ["case", "Case-sensitive"], ["ordn", "Ordinals"], ["sups", "Superscript"], ["subs", "Subscript"], ["dlig", "Discretionary ligatures"],
+  ["liga", "Ligatures", 1], ["calt", "Contextual", 1], ["kern", "Kerning", 1]];
+const SAMPLES = {
+  "Alphabet": "ABCDEFGHIJKLMNO\nPQRSTUVWXYZ\nabcdefghijklmnop\nqrstuvwxyz\n0123456789",
+  "Headline": "Your library, streamed your way",
+  "Spacing": "HHOHOOH nnonoon\nAVATAR Type LTd. Yo We\nillicit minimum rhythm",
+  "Languages": "Příliš žluťoučký kůň úpěl\nZażółć gęślą jaźń\nPijamalı hasta yağız şoföre\nÅngström, Ærø, straße, l·l",
+  "Figures": "1920x1080 at 10:45\n1/2 3/4 $1,299.00 €84 £17\n(H-H) «A» 2o 1a -> != <=",
+  "Shortcuts": "⌘K ⌥⌘F ⌃⌘Q\n⌘C ⌘V ⌥⌘I",
+  "Pangram": "Sphinx of black quartz, judge my vow",
+};
+const state = Object.assign({ family:"Valence Sans", italic:false, align:"left", weight:700, size:96, track:0, lead:110, dark:matchMedia("(prefers-color-scheme:dark)").matches, on:{}, text:SAMPLES.Alphabet },
+  JSON.parse(localStorage.getItem("valence-tester") || "{}"));
+
+for (const k in SAMPLES) $("#sample").add(new Option(k));
+$("#features").innerHTML = FEATURES.map(([t, n]) => `<button data-f="${t}" title="${t}">${n}</button>`).join("");
+$("#weights").innerHTML = [["Light",300],["Regular",400],["Medium",500],["SemiBold",600],["Bold",700]].map(([n, w]) => `<div><small>${n}</small><span style="font-weight:${w}">Valence streams everywhere you are</span></div>`).join("");
+const para = "Valence is a self hosted streaming platform for your own library. Point it at a folder and it sorts films, series and music, fetches the artwork, and plays them on any screen in the house. Nothing leaves your server unless you ask it to.";
+$("#text").innerHTML = [[20,400],[16,400],[14,400],[13,500]].map(([s, w]) => `<p style="font-size:${s}px;font-weight:${w};line-height:1.5">${para}</p>`).join("");
+$("#stage").textContent = state.text;
+
+function render() {
+  document.documentElement.toggleAttribute("data-dark", state.dark);
+  const feat = FEATURES.map(([t,, d]) => `"${t}" ${(state.on[t] ?? !!d) ? 1 : 0}`).join(",");
+  const face = { fontFamily:`"${state.family}"`, fontStyle:state.italic ? "italic" : "normal" };
+  Object.assign($("#stage").style, face, { fontWeight:state.weight, fontSize:state.size + "px", letterSpacing:state.track / 1000 + "em", lineHeight:state.lead / 100, textAlign:state.align, fontFeatureSettings:feat });
+  for (const el of [$("#weights"), $("#text")]) Object.assign(el.style, face);
+  Object.assign($(".glyphs").style, face, { fontWeight:state.weight });
+  document.querySelectorAll("#family button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.family));
+  document.querySelectorAll("#align button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.align));
+  document.querySelectorAll("#features button").forEach(b => b.setAttribute("aria-pressed", state.on[b.dataset.f] ?? !!FEATURES.find(f => f[0] === b.dataset.f)[2]));
+  $("#italic").setAttribute("aria-pressed", state.italic); $("#dark").setAttribute("aria-pressed", state.dark);
+  for (const [k, f] of [["weight", v => v], ["size", v => v + "px"], ["track", v => (v / 1000).toFixed(3)], ["lead", v => (v / 100).toFixed(2)]]) {
+    const i = $("#" + k); i.value = state[k]; i.nextElementSibling.textContent = f(state[k]);
+  }
+  localStorage.setItem("valence-tester", JSON.stringify(state));
+}
+const pick = (id, key) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state[key] = b.dataset.v; render(); } });
+pick("#family", "family"); pick("#align", "align");
+$("#italic").onclick = () => { state.italic = !state.italic; render(); };
+$("#dark").onclick = () => { state.dark = !state.dark; render(); };
+$("#features").onclick = e => { const t = e.target.dataset.f; if (t) { state.on[t] = e.target.getAttribute("aria-pressed") !== "true"; render(); } };
+for (const k of ["weight", "size", "track", "lead"]) $("#" + k).oninput = e => { state[k] = +e.target.value; render(); };
+$("#sample").onchange = e => { $("#stage").textContent = state.text = SAMPLES[e.target.value]; render(); };
+$("#stage").oninput = () => { state.text = $("#stage").innerText; localStorage.setItem("valence-tester", JSON.stringify(state)); };
+
+const show = c => { $("#big b").textContent = c; $("#big span").textContent = "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"); };
+fetch("./glyphs.json").then(r => r.json()).then(list => {
+  $("#grid").innerHTML = list.map(u => `<button aria-label="U+${u.toString(16)}">&#${u};</button>`).join("");
+  $("#grid").addEventListener("pointerover", e => e.target.matches("button") && show(e.target.textContent));
+  $("#grid").addEventListener("focusin", e => show(e.target.textContent));
+});
+show("a"); render();
+</script>
+</body>
+</html>

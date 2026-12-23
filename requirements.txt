@@ -1,0 +1,4 @@
+fontmake>=3.10
+fonttools[woff,unicode]>=4.55
+ufoLib2>=0.17
+uharfbuzz>=0.45
