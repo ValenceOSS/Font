@@ -12,6 +12,8 @@ All three include the Mac modifier keys ⌘ ⌥ ⌃.
 
 Each comes in Light, Regular, Medium, SemiBold and Bold, upright and italic, as static files and as a variable font (`wght` 300–700).
 
+[Try it in the type tester](https://valenceoss.github.io/Font/)
+
 ## Install
 
 **Desktop.** Download `Valence-<version>-Desktop.zip` from [Releases](https://github.com/ValenceOSS/Font/releases). Install the `otf` files, or `variable` if your apps support it. Don't install both.
