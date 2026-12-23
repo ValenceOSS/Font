@@ -22,6 +22,7 @@ button[aria-pressed=true] { background:var(--fg); color:var(--bg); border-color:
 .seg button { border-radius:0; margin-left:-1px; }
 .seg button:first-child { border-radius:6px 0 0 6px; margin:0; } .seg button:last-child { border-radius:0 6px 6px 0; }
 .push { margin-left:auto; }
+#version { color:var(--mute); }
 label.slide { display:flex; align-items:center; gap:10px; flex:1 1 210px; }
 label.slide input { flex:1; min-width:70px; accent-color:var(--fg); }
 label.slide output { min-width:52px; text-align:right; font-feature-settings:"tnum"; }
@@ -55,7 +56,8 @@ pre { margin:0; overflow-x:auto; font:400 15px/1.6 "Valence Mono",monospace; }
       <button data-v="left">Left</button><button data-v="center">Center</button>
     </div>
     <select id="sample" aria-label="Sample text"></select>
-    <button id="dark" class="push" aria-pressed="false">Dark</button>
+    <span class="push" id="version">v{{version}}</span>
+    <button id="dark" aria-pressed="false">Dark</button>
   </div>
   <div class="row">
     <label class="slide">Weight <input id="weight" type="range" min="300" max="700" value="700"><output></output></label>
