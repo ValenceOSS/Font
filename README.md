@@ -51,7 +51,16 @@ make build   # everything in dist/
 make test
 ```
 
-Pushing a `v1.2.3` tag builds, tests and publishes a release with that version.
+## Releasing
+
+Pushing a `v1.2.3` tag builds, tests and publishes that version to [Releases](https://github.com/ValenceOSS/Font/releases), and to npm once this is set up:
+
+1. Publish the first version by hand, as an owner of the `valenceoss` npm organisation: `make build`, `npm login`, `npm publish ./dist/web`.
+2. On npmjs.com, open the package's Settings, then Trusted publishing, and choose GitHub Actions. Enter `ValenceOSS`, `Font` and `build.yml`, and allow `npm publish`.
+3. Set the repository variable `NPM_PUBLISH` to `true`.
+4. Push a new version tag within two days. npm drops a new trusted publisher that hasn't been used by then.
+
+Versions with a suffix, like `v1.0.0-beta.1`, go to npm's `next` tag.
 
 ## License
 

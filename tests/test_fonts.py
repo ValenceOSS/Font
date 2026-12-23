@@ -157,3 +157,19 @@ def test_flat_ends_sit_on_the_lines(path):
 def test_mac_modifier_keys(path):
     cmap = TTFont(path).getBestCmap()
     assert not [c for c in "⌘⌥⌃" if ord(c) not in cmap]
+
+
+def test_web_package():
+    import json
+    import re
+    web = ROOT / "dist/web"
+    package = json.loads((web / "package.json").read_text())
+    assert package["name"] == "@valenceoss/font" and package["license"] == "OFL-1.1"
+    assert package["repository"]["url"] == "git+https://github.com/ValenceOSS/Font.git"   # npm matches this, case included
+    assert f"@{package['version']}/" in (web / "README.md").read_text()
+    used = set()
+    for sheet in web.glob("*.css"):
+        for url in re.findall(r'url\("(.+?)"\)', sheet.read_text()):
+            assert (web / url).is_file(), url
+            used.add((web / url).resolve())
+    assert used == {p.resolve() for p in web.rglob("*.woff2")}

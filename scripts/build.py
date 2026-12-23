@@ -132,8 +132,11 @@ def main():
         "license": "OFL-1.1", "homepage": "https://github.com/ValenceOSS/Font", "style": "valence.css",
         "repository": {"type": "git", "url": "git+https://github.com/ValenceOSS/Font.git"},
         "exports": {".": "./valence.css", "./*": "./*"},
+        "keywords": ["font", "typeface", "webfont", "variable-font", "monospace", "woff2", "valence"],
+        "publishConfig": {"access": "public"},
         "files": ["variable", "static", "*.css", "OFL.txt"], "sideEffects": ["*.css"],
     }, indent=2) + "\n")
+    (web / "README.md").write_text((ROOT / "packaging/README.md").read_text().replace("VERSION", VERSION))
     for d in (desk, web):
         shutil.copy(ROOT / "OFL.txt", d)
     zip_dir(desk, DIST / f"Valence-{VERSION}-Desktop.zip", "Valence")
